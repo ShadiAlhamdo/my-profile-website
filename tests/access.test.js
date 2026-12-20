@@ -1,0 +1,42 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const jwt=require('jsonwebtoken');
+const bcrypt=require('bcrypt');
+process.env.JWT_SECRET_KEY='local-test-secret-not-for-production';
+process.env.PUBLIC_LOGIN='false';
+process.env.PUBLIC_REGISTRATION='false';
+const {User}=require('../models/User');
+const {Project}=require('../models/Project');
+const app=require('../app');
+test('personal-mode API access and admin authorization',async()=>{
+ const id='507f1f77bcf86cd799439011';
+ const hash=await bcrypt.hash('test-password-123',4);
+ const account={_id:id,username:'Test',isAdmin:true,isAccountVerified:true,password:hash,generateAuthToken:()=>jwt.sign({id,isAdmin:true},process.env.JWT_SECRET_KEY)};
+ const regular={...account,isAdmin:false};
+ User.findOne=async ({email})=>email==='admin@example.com'?account:regular;
+ User.findById=()=>({select:async()=>account});
+ Project.find=()=>({sort:async()=>[{title:'Test project'}]});
+ const server=app.listen(0,'127.0.0.1');
+ await new Promise(resolve=>server.once('listening',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const call=(path,method='GET',body,token)=>fetch(base+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+ try{
+  assert.equal((await call('/api/auth/register','POST',{})).status,403);
+  assert.equal((await call('/api/auth/login','POST',{email:'visitor@example.com',password:'test-password-123'})).status,400);
+  const login=await call('/api/auth/login','POST',{email:'admin@example.com',password:'test-password-123'});
+  assert.equal(login.status,200);const token=(await login.json()).token;
+  assert.ok(token);
+  assert.equal((await call('/api/projects')).status,200);
+  assert.equal((await call('/api/projects','POST',{})).status,401);
+  assert.equal((await call('/api/cv/download')).status,401);
+  assert.equal((await call('/api/cv')).status,401);
+  assert.equal((await call('/api/users/'+id)).status,401);
+  assert.equal((await call('/api/messages')).status,401);
+  assert.equal((await call('/api/projects','POST',{},token)).status,400);
+  User.findById=()=>({select:async()=>regular});
+  assert.equal((await call('/api/projects','POST',{},token)).status,403);
+  process.env.PUBLIC_LOGIN='true';
+  assert.equal((await call('/api/projects','POST',{},token)).status,403);
+  process.env.PUBLIC_LOGIN='false';
+ } finally {server.close();}
+});
