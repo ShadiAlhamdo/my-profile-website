@@ -55,6 +55,11 @@ app.use('/api/cv', require('./routes/cvRoute'));
 app.use('/api/categories', require('./routes/categoriesRoute'));
 app.use('/api/password', require('./routes/passwordRoute'));
 
+app.get("/healthz", (req, res) => {
+    res.status(200).json({
+        status: "ok"
+    });
+});
 // Error Handling Middleware
 app.use(notFound);
 app.use(errorHandler);
