@@ -17,6 +17,8 @@ const ProjectDetails = () => {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [file, setFile] = useState(null);
+  const [preview,setPreview]=useState(null);
+  useEffect(()=>{if(!file){setPreview(null);return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
   const [updateProject, setUpdateProject] = useState(false);
 
   useEffect(() => {
@@ -25,14 +27,15 @@ const ProjectDetails = () => {
   }, [dispatch, id]);
 
   // 🔴 Update Image
-  const updateProjectImageHandler = (e) => {
+  const updateProjectImageHandler = async (e) => {
     e.preventDefault();
     if (!file) return toast.error("Please select an image");
 
     const formData = new FormData();
     formData.append("image", file);
 
-    dispatch(updateProjectImage(id, formData, setFile));
+    const updated=await dispatch(updateProjectImage(id, formData));
+    if(updated){setProject(updated);setFile(null);}
   };
 
   // 🔴 Delete Project
@@ -45,10 +48,7 @@ const ProjectDetails = () => {
     dangerMode: true,
   }).then((willDelete) => {
     if (willDelete) {
-      dispatch(deleteProject(id, navigate));
-      swal("Poof! Your project has been deleted!", {
-        icon: "success",
-      });
+      dispatch(deleteProject(id)).then(ok=>{if(ok)navigate("/admin/projects-tabel")});
     }
   });
 };
@@ -63,7 +63,7 @@ const ProjectDetails = () => {
       {/* Image */}
       <div className="project-datails-image-wrapper">
         <img
-          src={file ? URL.createObjectURL(file) : project.image?.url}
+          src={preview || project.image?.url}
           alt="Project"
           className="project-details-image"
         />

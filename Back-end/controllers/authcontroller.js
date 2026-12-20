@@ -1,3 +1,4 @@
+const {publicRegistration, canLogin} = require('../Config/features');
 const asynchandler = require('express-async-handler');
 const bcrypt = require('bcrypt');
 const { User, validateRegisterUser, validateLoginUser } = require('../models/User');
@@ -12,6 +13,7 @@ const sendEmail = require('../utils/sendEmail');
  * @access  Public
  -------------------------------------------------*/
 module.exports.registerUserCtrl = asynchandler(async (req, res) => {
+    if (!publicRegistration()) return res.status(403).json({message: "Registration is disabled."});
      // Validation (handle undefined body safely)
     const { error } = validateRegisterUser(req.body || {});
     if (error){
@@ -36,6 +38,7 @@ module.exports.registerUserCtrl = asynchandler(async (req, res) => {
     const verificationToken = new VerificationToken({
         user: user._id,
         token:crypto.randomBytes(32).toString('hex'),
+        purpose:'verify',
     });
     await verificationToken.save();
 
@@ -105,7 +108,7 @@ module.exports.registerUserCtrl = asynchandler(async (req, res) => {
         return res.status(400).json({ message: error.details[0].message });
     }
     const user = await User.findOne({ email: req.body.email });
-    if(!user){
+    if(!canLogin(user)){
         return res.status(400).json({message: 'Invalid email or password.'})
     }
     // Check password
@@ -115,11 +118,12 @@ module.exports.registerUserCtrl = asynchandler(async (req, res) => {
     }
     //Sending Email if account is not verified
     if(!user.isAccountVerified){
-      let verificationToken = await VerificationToken.findOne({ user: user._id });
+      let verificationToken = await VerificationToken.findOne({ user: user._id, purpose:"verify", createdAt:{$gt:new Date(Date.now()-86400000)} });
       if(!verificationToken){
         verificationToken = new VerificationToken({
             user: user._id,
             token:crypto.randomBytes(32).toString('hex'),
+        purpose:'verify',
         });
         await verificationToken.save();
       }
@@ -197,7 +201,7 @@ module.exports.registerUserCtrl = asynchandler(async (req, res) => {
     if (!user) {
         return res.status(400).json({ message: "Invalid Link." });
     }
-    const verificationToken = await VerificationToken.findOne({ user: userId, token: token });
+    const verificationToken = await VerificationToken.findOne({ user: userId, token: token, purpose:"verify", createdAt:{$gt:new Date(Date.now()-86400000)} });
     if (!verificationToken) {
         return res.status(400).json({ message: "Invalid Link." });
     }

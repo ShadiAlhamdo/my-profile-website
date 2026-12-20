@@ -138,7 +138,7 @@ module.exports.deleteUserProfileCtrl = asynchandler(async (req, res) => {
     //@TODO -6 Delete User Posts & Comment
     
     //-7 Delete User HimSelf
-    await User.findOneAndDelete(req.params.id);
+    await User.findByIdAndDelete(req.params.id);
 
 
     //-8 Send Response To Client

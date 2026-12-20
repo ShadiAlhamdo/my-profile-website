@@ -26,9 +26,9 @@ const MessageSchema = new mongoose.Schema({
 // Validation For Message
 function validateMessage(obj) {
     const schema = Joi.object({
-        username: Joi.string().trim().min(3).required(),
-        email: Joi.string().trim().email().required(),
-        description: Joi.string().trim().min(5).required(),
+        username: Joi.string().trim().min(3).max(100).required(),
+        email: Joi.string().trim().email().max(100).required(),
+        description: Joi.string().trim().min(5).max(2000).required(),
     });
     return schema.validate(obj);
 }

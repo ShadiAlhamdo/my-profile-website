@@ -15,10 +15,11 @@ export function fetchCategories(){
             const {data} = await request.get("/api/categories");
             
             dispatch(categoryActions.setCategories(data));
+            return true;
            
 
         } catch (error) {
-            toast.error(error.response.data.message);
+            return false;
         }
     }
 }

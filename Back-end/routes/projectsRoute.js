@@ -18,7 +18,7 @@ router.get("/count", verifyTokenAndAdmin, getProjectsCountCtrl);
 
 // Get singele project
 // GET /api/projects/:id
-router.get("/:id", getSingleProjectCtrl);
+router.get("/:id", validateObjectId, getSingleProjectCtrl);
 
 // Update Project
 // PUT /api/projects/:id

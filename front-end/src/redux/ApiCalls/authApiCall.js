@@ -16,7 +16,7 @@ export function loginUser(user){
            
 
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error?.response?.data?.message || "Request failed");
         }
     }
 }
@@ -37,7 +37,7 @@ export function registerUser(user){
             const {data} = await request.post("/api/auth/register",user);
             dispatch(authActions.register(data.message));           
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error?.response?.data?.message || "Request failed");
         }
     }
 }
@@ -49,7 +49,7 @@ export function verifyEmail(userId,token){
             await request.get(`/api/auth/${userId}/verify/${token}`);
             dispatch(authActions.setIsEmailVerified());
         } catch (error) {
-           console.log(error.response.data.message);
+           console.log(error?.response?.data?.message || "Request failed");
         }
     }
 }

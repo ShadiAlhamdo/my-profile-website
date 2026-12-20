@@ -14,10 +14,11 @@ export function fetchAllProjects(){
             const {data} = await request.get("/api/projects");
             
             dispatch(projectActions.setProjects(data));
+            return true;
            
 
         } catch (error) {
-            toast.error(error.response.data.message);
+            return false;
         }
     }
 }
@@ -137,7 +138,7 @@ export function updateProjectImage(projectId, imageData) {
   return async (dispatch,getState) => {
             const state=getState();
     try {
-      await request.put(
+      const {data}=await request.put(
         `/api/projects/${projectId}/image`,
         imageData,
         {
@@ -150,6 +151,7 @@ export function updateProjectImage(projectId, imageData) {
 
       toast.success("Project image updated");
       dispatch(fetchAllProjects());
+      return data.data;
     } catch (error) {
       toast.error(error?.response?.data?.message || "Image update failed");
     }
@@ -170,8 +172,10 @@ export function deleteProject(projectId) {
 
       toast.success("Project deleted successfully");
       dispatch(fetchAllProjects());
+      return true;
     } catch (error) {
       toast.error(error?.response?.data?.message || "Delete failed");
+      return false;
     }
   };
 }

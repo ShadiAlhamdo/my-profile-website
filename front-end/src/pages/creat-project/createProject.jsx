@@ -13,7 +13,7 @@ const CreateProject = () => {
 
   useEffect(()=>{
      dispatch(fetchCategories());
-  })
+  }, [dispatch])
 
   const [formData, setFormData] = useState({
     title: "",
@@ -41,8 +41,8 @@ const CreateProject = () => {
 
     if (!formData.title) return toast.error("Project title is required");
     if (!formData.category) return toast.error("Project category is required");
-    if (!formData.githubLink) return toast.error("Project github link is required");
-    if (!formData.liveDemo) return toast.error("Project live demo link is required");
+
+
     if (!formData.techStack) return toast.error("Project tech stack is required");
     if (!formData.description) return toast.error("Project description is required");
     if (!formData.image) return toast.error("Project image is required");
@@ -88,7 +88,7 @@ const CreateProject = () => {
         >
           <option value="" disabled>Select A Category</option>
           {categories?.map((cat)=>(
-            <option value={cat?._id}>{cat?.title}</option>
+            <option key={cat._id} value={cat?._id}>{cat?.title}</option>
           ))}
         </select>
 

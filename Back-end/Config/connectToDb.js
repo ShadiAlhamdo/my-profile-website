@@ -5,6 +5,6 @@ module.exports = async () => {
         await mongoose.connect(process.env.MONGO_CLOUD_URI);
         console.log('Connected to MongoDB ^_^');
     } catch (error) {
-        console.error('Connection Failed To MongoDb', error);
+        throw error;
     }
 };

@@ -8,6 +8,7 @@ const VerificationTokenSchema = new mongoose.Schema({
         ref: 'User',
         required: true
     },
+    purpose: {type:String,enum:["verify","reset"],required:true},
     token: {
         type: String,
         required: true,

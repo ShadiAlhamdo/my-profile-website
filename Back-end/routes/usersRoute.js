@@ -15,7 +15,7 @@ router.route('/count').get(verifyTokenAndAdmin,getAllUsersCountCtrl);
 
 // Get User Profile
 // /api/users/:id
-router.route('/:id').get(validateObjectId,getUserProfileCtrl);
+router.route('/:id').get(validateObjectId,verifyTokenAndAdminOrUser,getUserProfileCtrl);
 
 // Update User Profile
 // /api/users/:id

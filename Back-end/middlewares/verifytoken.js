@@ -1,24 +1,19 @@
 const jwt = require('jsonwebtoken');
+const { User } = require('../models/User');
+const { canLogin } = require('../Config/features');
 
-// Verify Token
-function verifyToken(req, res, next) {
-    const authToken = req.headers.authorization;
-    if(authToken)
-    {
-        const token = authToken.split(" ")[1];
-        try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-            req.user = decoded;
-            next();
-        } catch (error) {
-            res.status(401).json({ message: 'Invalid Token , access denied' });
-        }
-    }
-    else {
-
-        return res.status(401).json({ message: 'Access denied. No token provided.' });
-    }
-
+async function verifyToken(req,res,next) {
+  const match = (req.headers.authorization || '').match(/^Bearer (\S+)$/);
+  if (!match) return res.status(401).json({message:'Access denied. No token provided.'});
+  try {
+    const decoded = jwt.verify(match[1], process.env.JWT_SECRET_KEY, {algorithms:['HS256']});
+    const user = await User.findById(decoded.id).select('isAdmin isAccountVerified');
+    if (!canLogin(user) || !user.isAccountVerified) return res.status(403).json({message:'Access denied.'});
+    req.user = {id:String(user._id),isAdmin:user.isAdmin===true};
+  } catch {
+    return res.status(401).json({message:'Invalid token or unavailable account.'});
+  }
+  next();
 }
 // Verify Token And Admin
 function verifyTokenAndAdmin(req, res, next) {

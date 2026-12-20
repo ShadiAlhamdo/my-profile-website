@@ -58,10 +58,11 @@ export function updateCv(formData) {
    Download CV (Public)
 ================================ */
 export function downloadCv() {
-  return async () => {
+  return async (dispatch, getState) => {
     try {
       const response = await request.get("/api/cv/download", {
         responseType: "blob",
+        headers: { Authorization: "Bearer " + getState().auth.user?.token },
       });
 
       // الآن لدينا blob صالح
@@ -111,9 +112,9 @@ export function deleteCv() {
     Fetch CV Status (Admin)
 ================================ */
 export function fetchCvStatus() {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     try {
-      const { data } = await request.get("/api/cv");
+      const { data } = await request.get("/api/cv", {headers: {Authorization: "Bearer " + getState().auth.user?.token}});
       dispatch(cvFileActions.setCvUrl(data.cvUrl));
     } catch (error) {
       dispatch(cvFileActions.clearCv());

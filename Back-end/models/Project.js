@@ -59,8 +59,8 @@ function validateCreateProject(obj) {
         title: Joi.string().trim().min(3).max(100).required(),
         description: Joi.string().trim().required(),
         techStack: Joi.array().items(Joi.string().trim()),
-        githubLink: Joi.string().uri().trim().optional().allow(''),
-        liveDemo: Joi.string().uri().trim().optional().allow(''),
+        githubLink: Joi.string().uri({scheme:["http","https"]}).trim().optional().allow(''),
+        liveDemo: Joi.string().uri({scheme:["http","https"]}).trim().optional().allow(''),
         image: Joi.object().optional(),
         category: Joi.string().required(),
     });
@@ -74,8 +74,8 @@ function validateUpdateProject(obj) {
         title: Joi.string().trim().min(3).max(100).optional(),
         description: Joi.string().trim().optional(),
         techStack: Joi.array().items(Joi.string().trim()).optional(),
-        githubLink: Joi.string().uri().trim().optional().allow(''),
-        liveDemo: Joi.string().uri().trim().optional().allow(''),
+        githubLink: Joi.string().uri({scheme:["http","https"]}).trim().optional().allow(''),
+        liveDemo: Joi.string().uri({scheme:["http","https"]}).trim().optional().allow(''),
         image: Joi.object().optional(),
         category: Joi.string(),
     });

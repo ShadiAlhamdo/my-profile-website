@@ -26,7 +26,7 @@ router.put(
 
 // Download CV (Public)
 // GET /api/cv/download
-router.get("/download", downloadCvCtrl);
+router.get("/download", verifyTokenAndAdmin, downloadCvCtrl);
 
 
 // Delete CV (Admin only)
@@ -36,6 +36,6 @@ router.delete(
   deleteCvCtrl
 );
 // Get CV URL (Public)
-router.get("/", getCvCtrl);
+router.get("/", verifyTokenAndAdmin, getCvCtrl);
 
 module.exports = router;

@@ -16,7 +16,7 @@ const Login = () => {
   // عند نجاح تسجيل الدخول
   useEffect(() => {
     if (user) {
-      navigate("/");
+      navigate(user.isAdmin ? "/admin" : "/");
     }
   }, [user, navigate]);
 
@@ -33,7 +33,7 @@ const Login = () => {
     <section className="form-container">
       <ToastContainer theme="colored" position="top-center" />
 
-      <h1 className="form-title">Login to Your Account</h1>
+      <h1 className="form-title">Sign in</h1>
 
       <form onSubmit={formSubmitHandler} className="form">
         <div className="form-group">
@@ -46,6 +46,7 @@ const Login = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="form-input"
+            autoComplete="username" required
             placeholder="Enter Your Email"
           />
         </div>
@@ -60,6 +61,7 @@ const Login = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="form-input"
+            autoComplete="current-password" required
             placeholder="Enter Your Password"
           />
         </div>

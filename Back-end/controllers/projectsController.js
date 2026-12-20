@@ -15,7 +15,7 @@ const { handleImageUpload, cloudinaryRemoveImage } = require('../utils/cloudinar
     }
     // ✅ حوّل techStack إلى Array
     if (req.body.techStack && typeof req.body.techStack === "string") {
-        req.body.techStack = JSON.parse(req.body.techStack);
+        try { req.body.techStack = JSON.parse(req.body.techStack); } catch { return res.status(400).json({message:"Invalid tech stack"}); }
     }
     //Validation For Date
     const { error } = validateCreateProject(req.body || {});
@@ -165,8 +165,7 @@ module.exports.updateProjectImageCtrl = asynchandler(async (req, res) => {
     if (project.image && project.image.publicId) {
         await cloudinaryRemoveImage(project.image.publicId);
     }
-    // Remove project from database
-        await Project.findByIdAndDelete(req.params.id);
+
 
     res.status(200).json({ message: "Project Deleted Successfully" });
     });

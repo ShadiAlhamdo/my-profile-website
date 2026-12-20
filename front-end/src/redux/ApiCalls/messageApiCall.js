@@ -8,10 +8,10 @@ export function createMessage(messageData) {
   return async (dispatch) => {
     try {
       const { data } = await request.post("/api/messages", messageData);
-      toast.success(data.message || "Message sent successfully");
+      return !!data;
       // Optionally, you can dispatch an action to refresh messages if needed
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to send message");
+      return false;
     }
   };
 }
