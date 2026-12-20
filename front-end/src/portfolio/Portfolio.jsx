@@ -37,8 +37,19 @@ export function PortfolioHeader(){
 }
 function Reveal({children,className='',id}){
  const ref=useRef(null);
- useEffect(()=>{const el=ref.current;if(!el||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){el.classList.add('pf-visible');obs.disconnect()}},{threshold:.08});el.classList.add('pf-reveal');obs.observe(el);return()=>obs.disconnect()},[]);
+ useEffect(()=>{
+  const el=ref.current;
+  if(!el||!('IntersectionObserver' in window)||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  // Content stays visible even if the observer never fires (e.g. very tall project lists).
+  // Observe only the heading and use an optional, non-hiding animation.
+  const heading=el.querySelector('.pf-section-heading');
+  if(!heading)return;
+  const obs=new IntersectionObserver(([entry])=>{
+   if(entry?.isIntersecting){el.classList.add('pf-section-enter');obs.disconnect()}
+  },{threshold:0});
+  obs.observe(heading);
+  return()=>obs.disconnect();
+ },[]);
  return <section ref={ref} id={id} className={className}>{children}</section>
 }
 function SectionHeading({title,text}){return <div className="pf-section-heading"><h2>{title}</h2>{text&&<p>{text}</p>}</div>}
