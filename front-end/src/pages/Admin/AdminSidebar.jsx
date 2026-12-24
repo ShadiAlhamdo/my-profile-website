@@ -21,6 +21,10 @@ const AdminSidebar = () => {
                     <i className="fa-solid fa-box-archive"></i>
                     Projects
                 </Link>
+                <Link className="admin-sidebar-link" to="/admin/create-project">
+                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
+                    Create Project
+                </Link>
                 <Link  className='admin-sidebar-link'  to="/admin/messages-tabel" >
                    <i className="fa-regular fa-message"></i>
                     Messages

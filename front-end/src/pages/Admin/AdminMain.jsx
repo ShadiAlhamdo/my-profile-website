@@ -62,6 +62,9 @@ const AdminMain = () => {
 
   return (
     <div className="admin-main">
+      <Link to="/admin/create-project" className="pf-btn pf-primary" style={{ color: "var(--pf-btn-text)", marginBottom: 20 }}>
+        <i className="fa-solid fa-plus" aria-hidden="true"></i> Create Project
+      </Link>
       <div className="admin-main-header">
         {cards.map((card, index) => (
           <div className="admin-main-card" key={index}>

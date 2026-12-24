@@ -38,6 +38,9 @@ const ProjectTabel = () => {
 
       <div className="tabel-wrapper">
         <h1 className="tabel-title">Projects</h1>
+        <Link to="/admin/create-project" className="pf-btn pf-primary" style={{ color: "var(--pf-btn-text)", marginBottom: 20 }}>
+          <i className="fa-solid fa-plus" aria-hidden="true"></i> Create Project
+        </Link>
 
         <table className="tabel">
           <thead>
